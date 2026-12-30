@@ -757,11 +757,11 @@ Object.defineProperties(gameState, {
 // El rozamiento del agua es cuadrático: F_drag = -k*v² - c*v
 // Velocidad terminal (steady state): v_t = sqrt(impulse * cadence / (60 * k))
 const PHYS = {
-  STROKE_IMPULSE: 0.8,   // delta de velocidad por remada (u/s)
+  STROKE_IMPULSE: 1.4,   // delta de velocidad por remada (u/s) — 2× respecto al original
   DRAG_QUAD: 0.02,         // coef. rozamiento cuadrático (agua)
   DRAG_LIN: 0.15,           // coef. rozamiento lineal (fricción residual)
   MIN_VELOCITY: 0.01,       // debajo de esto, parar
-  MAX_VELOCITY: 5.25,       // tope (u/s) ≈ 26.25 km/h en HUD
+  MAX_VELOCITY: 7.0,        // tope (u/s) ≈ 35 km/h en HUD
   KM_H_FACTOR: 5.0,        // conversión u/s → km/h para display
   BLE_CADENCE_TIMEOUT: 4.0, // sin paquetes BLE tras N segundos, asumir parada
 };
@@ -1698,10 +1698,10 @@ function updateBoatMovement(dt) {
 //  BOTS — embarcaciones de referencia a velocidad constante
 // ========================================================================
 const BOT_CONFIGS = [
-  { velocity: 1.2, cadence: 20, lane: -2.5, color: 0x1565C0, name: 'Lento' },
-  { velocity: 2.25, cadence: 26, lane:  2.5, color: 0x2E7D32, name: 'Medio' },
-  { velocity: 3.3, cadence: 32, lane: -1.0, color: 0xE65100, name: 'Rápido' },
-  { velocity: 1.65, cadence: 23, lane:  1.0, color: 0x6A1B9A, name: 'Pacífico' },
+  { velocity: 1.6, cadence: 20, lane: -2.5, color: 0x1565C0, name: 'Lento' },
+  { velocity: 3.0, cadence: 26, lane:  2.5, color: 0x2E7D32, name: 'Medio' },
+  { velocity: 4.4, cadence: 32, lane: -1.0, color: 0xE65100, name: 'Rápido' },
+  { velocity: 2.2, cadence: 23, lane:  1.0, color: 0x6A1B9A, name: 'Pacífico' },
 ];
 
 function buildBots() {
