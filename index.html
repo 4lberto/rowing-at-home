@@ -200,27 +200,33 @@
     }
     #goal-hud.visible { display: block; }
     #goal-hud .goal-label {
-      color: #8ab; font-size: 14px; text-transform: uppercase;
+      color: #8ab; font-size: 13px; text-transform: uppercase;
       letter-spacing: 2px; margin-bottom: 4px;
     }
-    #goal-hud .goal-value {
-      font-size: 72px; font-weight: bold; color: #ffffff;
+    #goal-hud .goal-main {
+      display: flex; align-items: baseline; justify-content: center;
+      gap: 24px; white-space: nowrap;
+    }
+    #goal-hud .goal-value,
+    #goal-hud .goal-time {
+      font-size: 56px; font-weight: bold; color: #ffffff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
       font-family: "SF Mono", Monaco, Consolas, monospace;
     }
     #goal-hud .goal-value.finished { color: #e9c46a; }
-    #goal-hud .goal-sub { color: #8ab; font-size: 16px; margin-top: 4px; }
+    #goal-hud .goal-time:empty,
+    #goal-hud .goal-value:empty { display: none; }
+    #goal-hud .goal-sub { color: #8ab; font-size: 15px; margin-top: 4px; }
     #goal-hud .goal-rower {
-      font-size: 28px; font-weight: bold; color: #FFA726;
+      font-size: 24px; font-weight: bold; color: #FFA726;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
       font-family: "SF Mono", Monaco, Consolas, monospace;
-      margin-top: 6px; min-height: 28px;
+      margin-top: 6px; min-height: 24px;
     }
-    #goal-hud .goal-time {
-      font-size: 72px; font-weight: bold; color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-      font-family: "SF Mono", Monaco, Consolas, monospace;
-      min-height: 72px;
+    @media (max-width: 480px) {
+      #goal-hud .goal-main { gap: 14px; }
+      #goal-hud .goal-value,
+      #goal-hud .goal-time { font-size: 44px; }
     }
 
     #log {
@@ -347,9 +353,11 @@
 </div>
 
 <div id="goal-hud">
-  <div class="goal-time" id="goal-time"></div>
   <div class="goal-label" id="goal-label">Time</div>
-  <div class="goal-value" id="goal-value">00:00</div>
+  <div class="goal-main">
+    <div class="goal-time" id="goal-time"></div>
+    <div class="goal-value" id="goal-value">00:00</div>
+  </div>
   <div class="goal-rower" id="goal-rower"></div>
   <div class="goal-sub" id="goal-sub"></div>
 </div>
@@ -1811,7 +1819,7 @@ function updateGoalHUD(dt) {
   if (gameState.goalMode === 'free') {
     hud.classList.add('visible');
     timeEl.textContent = formatDuration(gameState.exerciseTime);
-    labelEl.textContent = 'Estimated';
+    labelEl.textContent = 'Elapsed time · Estimated distance';
     valueEl.textContent = Math.round(gameState.gameDistance) + ' m';
     rowerEl.textContent = 'Rower: ' + Math.round(gameState.distance) + ' m';
     subEl.textContent = '';
