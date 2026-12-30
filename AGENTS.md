@@ -14,6 +14,11 @@ Single-page Web Bluetooth app for the Domyos 500B rowing machine, with a Three.j
 - `index_old.html` is the pre-3D BLE-only version; `index.html` is the active entry (git: "Set game as new index"). Don't edit `index_old.html` for new features.
 - `CNAME` is for GitHub Pages custom domain.
 
+## Deployment
+
+- Deployed on GitHub Pages at https://rowing-at-home.4lberto.com/.
+- `CNAME` holds the custom domain (`rowing-at-home.4lberto.com`); keep it intact.
+
 ## BLE protocol gotchas (see README.md for full reference)
 
 - The Domyos 500B does **not** expose FTMS (`0x1826`); it uses the proprietary ISSC service `49535343-fe7d-4ae5-8fa9-...` with separate Notify and Write characteristics (UUIDs in README). Filter on these, not FTMS.
