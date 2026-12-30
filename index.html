@@ -230,6 +230,74 @@
     #log .hex { color: #4ecca3; }
     #log .cmd { color: #6ab0f3; }
     #log .svc { color: #e94560; }
+
+    /* --- Pantallas pequeñas: HUD de datos como carrusel inferior --- */
+    @media (max-width: 768px) {
+      #hud { padding: 8px; }
+      #hud-right {
+        max-width: calc(100vw - 16px);
+        max-height: 40vh;
+      }
+
+      #controls {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      #controls button {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+
+      #hud-left {
+        position: fixed;
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: calc(var(--controls-height, 56px) + 8px);
+        min-width: 0;
+        display: flex;
+        gap: 8px;
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+        border-radius: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        pointer-events: auto;
+        cursor: default;
+      }
+      #hud-left::-webkit-scrollbar { display: none; }
+      #hud-left .stat-row {
+        flex: 0 0 auto;
+        width: 38vw;
+        min-width: 120px;
+        max-width: 170px;
+        scroll-snap-align: start;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 8px 14px;
+        background: rgba(200, 220, 240, 0.82);
+        backdrop-filter: blur(8px);
+        border-radius: 12px;
+        font-size: 12px;
+        line-height: 1.25;
+      }
+      #hud-left .stat-row .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      #hud-left .stat-row .stat-value { font-size: 16px; }
+      #hud-left .stat-row .stat-value.stat-big { font-size: 20px; }
+      #hud-left .stat-row.stat-unit-row { display: none; }
+    }
   </style>
   <script type="importmap">
   {
@@ -244,7 +312,7 @@
 <div id="hud">
   <div id="hud-left">
     <div class="stat-row"><span class="stat-label">Speed</span><span class="stat-value stat-big" id="s-speed">0.0</span></div>
-    <div class="stat-row"><span class="stat-label">km/h</span><span class="stat-value stat-label" id="s-speed-unit">&nbsp;</span></div>
+    <div class="stat-row stat-unit-row"><span class="stat-label">km/h</span><span class="stat-value stat-label" id="s-speed-unit">&nbsp;</span></div>
     <div class="stat-row"><span class="stat-label">Cadence</span><span class="stat-value" id="s-cadence">0 spm</span></div>
     <div class="stat-row"><span class="stat-label">Strokes</span><span class="stat-value" id="s-strokes">0</span></div>
     <div class="stat-row"><span class="stat-label">Distance</span><span class="stat-value" id="s-distance">0 m</span></div>
@@ -2114,8 +2182,41 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 // --- Toggle debug log ---
 document.getElementById('hud-left').addEventListener('click', () => {
+  if (window.matchMedia('(max-width: 768px)').matches) return;
   document.getElementById('hud-right').classList.toggle('visible');
 });
+
+// --- Carrusel del HUD en pantallas pequeñas ---
+const $hudLeft = document.getElementById('hud-left');
+const $controls = document.getElementById('controls');
+const mobileHudMQ = window.matchMedia('(max-width: 768px)');
+let carouselPausedUntil = 0;
+
+function updateControlsHeight() {
+  document.documentElement.style.setProperty('--controls-height', $controls.offsetHeight + 'px');
+}
+new ResizeObserver(updateControlsHeight).observe($controls);
+updateControlsHeight();
+
+function pauseCarousel() {
+  carouselPausedUntil = Date.now() + 8000;
+}
+$hudLeft.addEventListener('pointerdown', pauseCarousel);
+$hudLeft.addEventListener('touchstart', pauseCarousel, { passive: true });
+$hudLeft.addEventListener('wheel', pauseCarousel, { passive: true });
+
+function carouselStep() {
+  if (!mobileHudMQ.matches || paused || document.hidden) return;
+  if (Date.now() < carouselPausedUntil) return;
+  const maxScroll = $hudLeft.scrollWidth - $hudLeft.clientWidth;
+  if (maxScroll <= 4) return;
+  const card = $hudLeft.querySelector('.stat-row:not(.stat-unit-row)');
+  const step = card ? card.offsetWidth + 8 : $hudLeft.clientWidth * 0.5;
+  let next = $hudLeft.scrollLeft + step;
+  if (next >= maxScroll - 4) next = 0;
+  $hudLeft.scrollTo({ left: next, behavior: 'smooth' });
+}
+setInterval(carouselStep, 4000);
 
 // --- Nueva partida ---
 const $newgameOverlay = document.getElementById('newgame-overlay');
