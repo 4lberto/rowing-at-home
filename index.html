@@ -63,16 +63,16 @@
       display: flex; justify-content: center; gap: 12px;
       padding: 16px 20px; pointer-events: none;
     }
-    #connect-btn, #camera-btn, #stroke-btn, #stop-btn, #newgame-btn {
+    #connect-btn, #camera-btn, #stroke-btn, #stop-btn, #newgame-btn, #fullscreen-btn {
       pointer-events: auto;
       padding: 12px 28px; font-size: 15px;
       border: none; border-radius: 8px; cursor: pointer;
       background: #4A90D9; color: #fff; transition: background .2s;
     }
-    #connect-btn:hover, #camera-btn:hover, #stroke-btn:hover, #stop-btn:hover, #newgame-btn:hover { background: #5BA0E9; }
-    #connect-btn:disabled, #camera-btn:disabled, #stroke-btn:disabled, #stop-btn:disabled, #newgame-btn:disabled { opacity: .5; cursor: default; }
-    #camera-btn, #stroke-btn, #stop-btn { background: #6B7B8E; }
-    #camera-btn:hover, #stroke-btn:hover, #stop-btn:hover { background: #7B8B9E; }
+    #connect-btn:hover, #camera-btn:hover, #stroke-btn:hover, #stop-btn:hover, #newgame-btn:hover, #fullscreen-btn:hover { background: #5BA0E9; }
+    #connect-btn:disabled, #camera-btn:disabled, #stroke-btn:disabled, #stop-btn:disabled, #newgame-btn:disabled, #fullscreen-btn:disabled { opacity: .5; cursor: default; }
+    #camera-btn, #stroke-btn, #stop-btn, #fullscreen-btn { background: #6B7B8E; }
+    #camera-btn:hover, #stroke-btn:hover, #stop-btn:hover, #fullscreen-btn:hover { background: #7B8B9E; }
     #newgame-btn { background: #4CAF50; }
     #newgame-btn:hover { background: #66BB6A; }
 
@@ -279,6 +279,7 @@
   <button id="stroke-btn">+1 Stroke</button>
   <button id="stop-btn">⏸ Pause</button>
   <button id="newgame-btn">🆕 New game</button>
+  <button id="fullscreen-btn">⛶ Fullscreen</button>
 </div>
 
 <div id="pause-overlay">
@@ -1988,6 +1989,23 @@ document.getElementById('camera-btn').addEventListener('click', () => {
   cameraMode = (cameraMode + 1) % CAM_MODES.length;
   document.getElementById('camera-btn').textContent = 'Camera: ' + CAM_MODES[cameraMode];
 });
+
+// --- Botón pantalla completa ---
+const $fullscreenBtn = document.getElementById('fullscreen-btn');
+if (!document.fullscreenEnabled) {
+  $fullscreenBtn.style.display = 'none';
+} else {
+  $fullscreenBtn.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    $fullscreenBtn.textContent = document.fullscreenElement ? '⛶ Exit fullscreen' : '⛶ Fullscreen';
+  });
+}
 
 // --- Botón remada manual (para probar sin máquina) ---
 // --- Botón remada manual (para probar sin máquina) ---
