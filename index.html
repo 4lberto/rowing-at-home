@@ -59,7 +59,7 @@
     #splits-list .split-partial { color: #FFA726; }
 
     #controls {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
       display: flex; justify-content: center; gap: 12px;
       padding: 16px 20px; pointer-events: none;
     }
@@ -231,22 +231,35 @@
     #log .cmd { color: #6ab0f3; }
     #log .svc { color: #e94560; }
 
+    /* --- Botonera adaptable: rejilla en pantallas medianas/pequeñas --- */
+    @media (max-width: 1024px) {
+      #controls {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      #controls button {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 8px;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    @media (max-width: 480px) {
+      #controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #controls button { padding: 11px 10px; }
+    }
+
     /* --- Pantallas pequeñas: HUD de datos como carrusel inferior --- */
     @media (max-width: 768px) {
       #hud { padding: 8px; }
       #hud-right {
         max-width: calc(100vw - 16px);
         max-height: 40vh;
-      }
-
-      #controls {
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-      }
-      #controls button {
-        padding: 9px 12px;
-        font-size: 12px;
       }
 
       #hud-left {
