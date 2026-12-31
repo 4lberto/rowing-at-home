@@ -59,10 +59,15 @@
     #splits-list .split-partial { color: #FFA726; }
 
     #controls {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       display: flex; justify-content: center; gap: 12px;
       padding: 16px 20px; pointer-events: none;
     }
+    #controls-panel {
+      display: flex; justify-content: center; gap: 12px;
+      pointer-events: none;
+    }
+    #menu-toggle-btn { display: none; }
     #connect-btn, #camera-btn, #stroke-btn, #stop-btn, #newgame-btn, #fullscreen-btn {
       pointer-events: auto;
       padding: 12px 28px; font-size: 15px;
@@ -237,15 +242,17 @@
     #log .cmd { color: #6ab0f3; }
     #log .svc { color: #e94560; }
 
-    /* --- Botonera adaptable: rejilla en pantallas medianas/pequeñas --- */
+    /* --- Botonera adaptable: rejilla en pantallas medianas --- */
     @media (max-width: 1024px) {
       #controls {
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      #controls-panel {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
       }
-      #controls button {
+      #controls-panel button {
         width: 100%;
         min-width: 0;
         padding: 10px 8px;
@@ -256,8 +263,8 @@
       }
     }
     @media (max-width: 480px) {
-      #controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #controls button { padding: 11px 10px; }
+      #controls-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #controls-panel button { padding: 11px 10px; }
     }
 
     /* --- Pantallas pequeñas: HUD de datos como carrusel inferior --- */
@@ -268,12 +275,55 @@
         max-height: 40vh;
       }
 
+      /* Botonera colapsada en un único botón desplegable */
+      #controls {
+        display: block;
+        left: auto; right: 12px; top: auto;
+        bottom: calc(var(--carousel-height, 56px) + env(safe-area-inset-bottom, 0px) + 12px);
+        padding: 0;
+        z-index: 25;
+      }
+      #menu-toggle-btn {
+        display: flex; align-items: center; justify-content: center;
+        pointer-events: auto;
+        width: 44px; height: 44px;
+        border: none; border-radius: 50%; cursor: pointer;
+        background: rgba(74, 144, 217, 0.92); color: #fff;
+        font-size: 20px; line-height: 1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        -webkit-tap-highlight-color: transparent;
+      }
+      #controls-panel {
+        display: none;
+        position: fixed;
+        left: 8px; right: 8px;
+        bottom: calc(var(--carousel-height, 56px) + env(safe-area-inset-bottom, 0px) + 64px);
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        gap: 6px;
+        padding: 8px;
+        pointer-events: auto;
+        background: rgba(200, 220, 240, 0.88);
+        backdrop-filter: blur(8px);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      }
+      #controls.open #controls-panel { display: grid; }
+      #controls-panel button {
+        width: 100%;
+        min-width: 0;
+        padding: 11px 8px;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       #hud-left {
         position: fixed;
         top: auto;
         left: 8px;
         right: 8px;
-        bottom: calc(var(--controls-height, 56px) + 8px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
         min-width: 0;
         display: flex;
         gap: 8px;
@@ -363,12 +413,15 @@
 </div>
 
 <div id="controls">
-  <button id="connect-btn">Connect</button>
-  <button id="camera-btn">Camera</button>
-  <button id="stroke-btn">+1 Stroke</button>
-  <button id="stop-btn">⏸ Pause</button>
-  <button id="newgame-btn">🆕 New game</button>
-  <button id="fullscreen-btn">⛶ Fullscreen</button>
+  <div id="controls-panel">
+    <button id="connect-btn">Connect</button>
+    <button id="camera-btn">Camera</button>
+    <button id="stroke-btn">+1 Stroke</button>
+    <button id="stop-btn">⏸ Pause</button>
+    <button id="newgame-btn">🆕 New game</button>
+    <button id="fullscreen-btn">⛶ Fullscreen</button>
+  </div>
+  <button id="menu-toggle-btn" aria-label="Show controls" aria-expanded="false" aria-controls="controls-panel">☰</button>
 </div>
 
 <div id="pause-overlay">
@@ -2213,14 +2266,17 @@ const $controls = document.getElementById('controls');
 const mobileHudMQ = window.matchMedia('(max-width: 768px)');
 let carouselPausedUntil = 0;
 
-function updateControlsHeight() {
+function updateMobileHeights() {
+  document.documentElement.style.setProperty('--carousel-height', $hudLeft.offsetHeight + 'px');
   document.documentElement.style.setProperty('--controls-height', $controls.offsetHeight + 'px');
 }
-new ResizeObserver(updateControlsHeight).observe($controls);
-updateControlsHeight();
+const mobileLayoutObserver = new ResizeObserver(updateMobileHeights);
+mobileLayoutObserver.observe($hudLeft);
+mobileLayoutObserver.observe($controls);
+updateMobileHeights();
 
 function pauseCarousel() {
-  carouselPausedUntil = Date.now() + 8000;
+  carouselPausedUntil = Date.now() + 6000;
 }
 $hudLeft.addEventListener('pointerdown', pauseCarousel);
 $hudLeft.addEventListener('touchstart', pauseCarousel, { passive: true });
@@ -2237,7 +2293,31 @@ function carouselStep() {
   if (next >= maxScroll - 4) next = 0;
   $hudLeft.scrollTo({ left: next, behavior: 'smooth' });
 }
-setInterval(carouselStep, 4000);
+setInterval(carouselStep, 2000);
+
+// --- Menú desplegable de controles en móvil ---
+const $controlsPanel = document.getElementById('controls-panel');
+const $menuToggleBtn = document.getElementById('menu-toggle-btn');
+
+function setControlsMenu(open) {
+  $controls.classList.toggle('open', open);
+  $menuToggleBtn.textContent = open ? '✕' : '☰';
+  $menuToggleBtn.setAttribute('aria-label', open ? 'Hide controls' : 'Show controls');
+  $menuToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+$menuToggleBtn.addEventListener('click', () => {
+  setControlsMenu(!$controls.classList.contains('open'));
+});
+$controlsPanel.addEventListener('click', (e) => {
+  if (e.target.closest('button') && mobileHudMQ.matches) setControlsMenu(false);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!mobileHudMQ.matches || !$controls.classList.contains('open')) return;
+  if (!e.target.closest('#controls')) setControlsMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $controls.classList.contains('open')) setControlsMenu(false);
+});
 
 // --- Nueva partida ---
 const $newgameOverlay = document.getElementById('newgame-overlay');
